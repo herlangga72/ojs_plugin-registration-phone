@@ -11,6 +11,10 @@ import('lib.pkp.classes.plugins.GenericPlugin');
 
 class RegistrationPhonePlugin extends GenericPlugin
 {
+    public const MODE_HIDDEN = 'hidden';
+    public const MODE_OPTIONAL = 'optional';
+    public const MODE_REQUIRED = 'required';
+
     /** @var bool Guard against recursive output filter invocation */
     private $_injecting = false;
 
@@ -31,7 +35,7 @@ class RegistrationPhonePlugin extends GenericPlugin
         if ($success && $this->getEnabled(CONTEXT_SITE)) {
             // 1. Read 'phone' from POST data
             HookRegistry::register('registrationform::readuservars', [$this, 'handleReadUserVars']);
-            // 2. Optionally require 'phone' on validation (configurable in plugin Settings)
+            // 2. Require 'phone' on validation when mode is 'required'
             HookRegistry::register('registrationform::validate', [$this, 'handleValidate']);
             // 3. Save 'phone' to the new User object
             HookRegistry::register('registrationform::execute', [$this, 'handleExecute']);
@@ -58,25 +62,17 @@ class RegistrationPhonePlugin extends GenericPlugin
     }
 
     /**
-     * Whether the phone number field is shown on the registration form (defaults to true).
+     * Get the current phone field mode: 'hidden', 'optional', or 'required' (defaults to 'required').
      *
-     * @return bool
+     * @return string
      */
-    public function isPhoneFieldEnabled()
+    public function getPhoneFieldMode()
     {
-        $setting = $this->getSetting(CONTEXT_SITE, 'showPhoneField');
-        return $setting === null ? true : (bool) $setting;
-    }
-
-    /**
-     * Whether the phone number field is required (defaults to true).
-     *
-     * @return bool
-     */
-    public function isPhoneRequired()
-    {
-        $setting = $this->getSetting(CONTEXT_SITE, 'phoneRequired');
-        return $setting === null ? true : (bool) $setting;
+        $mode = $this->getSetting(CONTEXT_SITE, 'phoneFieldMode');
+        if (in_array($mode, [self::MODE_HIDDEN, self::MODE_OPTIONAL, self::MODE_REQUIRED], true)) {
+            return $mode;
+        }
+        return self::MODE_REQUIRED;
     }
 
     /**
@@ -150,7 +146,7 @@ class RegistrationPhonePlugin extends GenericPlugin
     }
 
     /**
-     * Validate that the phone number field is not empty when required.
+     * Validate that the phone number field is not empty when mode is 'required'.
      *
      * @param string $hookName
      * @param array $args [RegistrationForm]
@@ -158,7 +154,7 @@ class RegistrationPhonePlugin extends GenericPlugin
      */
     public function handleValidate($hookName, $args)
     {
-        if ($this->isPhoneFieldEnabled() && $this->isPhoneRequired()) {
+        if ($this->getPhoneFieldMode() === self::MODE_REQUIRED) {
             $form = $args[0];
             $form->addCheck(new FormValidator($form, 'phone', 'required', 'plugins.generic.registrationPhone.required'));
         }
@@ -187,7 +183,7 @@ class RegistrationPhonePlugin extends GenericPlugin
     }
 
     /**
-     * Register output filter on the user registration page.
+     * Register output filter on the user registration page when not hidden.
      *
      * @param string $hookName
      * @param array $args [TemplateManager, $template, $sendContentType, $charset, $output]
@@ -198,7 +194,7 @@ class RegistrationPhonePlugin extends GenericPlugin
         $templateMgr = $args[0];
         $template = $args[1];
 
-        if ($template === 'frontend/pages/userRegister.tpl' && $this->isPhoneFieldEnabled()) {
+        if ($template === 'frontend/pages/userRegister.tpl' && $this->getPhoneFieldMode() !== self::MODE_HIDDEN) {
             $templateMgr->registerFilter('output', [$this, 'injectPhoneField']);
         }
 
@@ -221,7 +217,7 @@ class RegistrationPhonePlugin extends GenericPlugin
         $pattern = '/(<fieldset\s+class="identity">.*?)(<\/fieldset>)/is';
         if (preg_match($pattern, $output)) {
             $this->_injecting = true;
-            $templateMgr->assign('phoneRequired', $this->isPhoneRequired());
+            $templateMgr->assign('phoneRequired', $this->getPhoneFieldMode() === self::MODE_REQUIRED);
             $fieldHtml = $templateMgr->fetch($this->getTemplateResource('phoneField.tpl'));
             $this->_injecting = false;
 

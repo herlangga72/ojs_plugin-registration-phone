@@ -14,8 +14,14 @@ msgstr "Menambahkan kolom nomor HP/telepon pada formulir registrasi pengguna tan
 msgid "plugins.generic.registrationPhone.required"
 msgstr "Nomor HP wajib diisi."
 
-msgid "plugins.generic.registrationPhone.settings.showPhoneField"
-msgstr "Tampilkan kolom nomor HP pada formulir registrasi"
+msgid "plugins.generic.registrationPhone.settings.phoneFieldMode"
+msgstr "Mode kolom nomor HP"
 
-msgid "plugins.generic.registrationPhone.settings.phoneRequired"
-msgstr "Wajibkan pengisian nomor HP saat registrasi"
+msgid "plugins.generic.registrationPhone.settings.mode.hidden"
+msgstr "Tersembunyi (Opsional)"
+
+msgid "plugins.generic.registrationPhone.settings.mode.optional"
+msgstr "Opsional"
+
+msgid "plugins.generic.registrationPhone.settings.mode.required"
+msgstr "Wajib"

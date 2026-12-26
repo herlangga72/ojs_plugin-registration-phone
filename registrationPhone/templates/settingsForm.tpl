@@ -14,9 +14,8 @@
 	{include file="controllers/notification/inPlaceNotification.tpl" notificationId="registrationPhoneSettingsFormNotification"}
 
 	{fbvFormArea id="registrationPhoneSettingsArea"}
-		{fbvFormSection list=true}
-			{fbvElement type="checkbox" id="showPhoneField" checked=$showPhoneField label="plugins.generic.registrationPhone.settings.showPhoneField"}
-			{fbvElement type="checkbox" id="phoneRequired" checked=$phoneRequired label="plugins.generic.registrationPhone.settings.phoneRequired"}
+		{fbvFormSection label="plugins.generic.registrationPhone.settings.phoneFieldMode"}
+			{fbvElement type="select" id="phoneFieldMode" from=$phoneFieldModeOptions selected=$phoneFieldMode translate=false}
 		{/fbvFormSection}
 	{/fbvFormArea}
 

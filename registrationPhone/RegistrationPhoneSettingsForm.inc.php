@@ -25,6 +25,17 @@ class RegistrationPhoneSettingsForm extends Form
 
         $this->addCheck(new FormValidatorPost($this));
         $this->addCheck(new FormValidatorCSRF($this));
+        $this->addCheck(new FormValidatorInSet(
+            $this,
+            'phoneFieldMode',
+            'required',
+            'common.required',
+            [
+                RegistrationPhonePlugin::MODE_HIDDEN,
+                RegistrationPhonePlugin::MODE_OPTIONAL,
+                RegistrationPhonePlugin::MODE_REQUIRED,
+            ]
+        ));
     }
 
     /**
@@ -33,8 +44,7 @@ class RegistrationPhoneSettingsForm extends Form
     public function initData()
     {
         $this->_data = [
-            'showPhoneField' => $this->_plugin->isPhoneFieldEnabled(),
-            'phoneRequired' => $this->_plugin->isPhoneRequired(),
+            'phoneFieldMode' => $this->_plugin->getPhoneFieldMode(),
         ];
     }
 
@@ -43,7 +53,7 @@ class RegistrationPhoneSettingsForm extends Form
      */
     public function readInputData()
     {
-        $this->readUserVars(['showPhoneField', 'phoneRequired']);
+        $this->readUserVars(['phoneFieldMode']);
     }
 
     /**
@@ -53,6 +63,11 @@ class RegistrationPhoneSettingsForm extends Form
     {
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign('pluginName', $this->_plugin->getName());
+        $templateMgr->assign('phoneFieldModeOptions', [
+            RegistrationPhonePlugin::MODE_HIDDEN => __('plugins.generic.registrationPhone.settings.mode.hidden'),
+            RegistrationPhonePlugin::MODE_OPTIONAL => __('plugins.generic.registrationPhone.settings.mode.optional'),
+            RegistrationPhonePlugin::MODE_REQUIRED => __('plugins.generic.registrationPhone.settings.mode.required'),
+        ]);
         return parent::fetch($request, $template, $display);
     }
 
@@ -63,15 +78,9 @@ class RegistrationPhoneSettingsForm extends Form
     {
         $this->_plugin->updateSetting(
             CONTEXT_SITE,
-            'showPhoneField',
-            (bool) $this->getData('showPhoneField'),
-            'bool'
-        );
-        $this->_plugin->updateSetting(
-            CONTEXT_SITE,
-            'phoneRequired',
-            (bool) $this->getData('phoneRequired'),
-            'bool'
+            'phoneFieldMode',
+            $this->getData('phoneFieldMode'),
+            'string'
         );
         parent::execute(...$functionArgs);
     }
