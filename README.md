@@ -31,5 +31,9 @@ No new table or column is created. OJS 3 already includes `users.phone` by defau
    ```
    (Or **Administration → Clear Template Cache** and **Clear Data Cache**.)
 
-## Making the Field Optional
-Open **Administration → Site Settings → Plugins → Generic Plugins**, click **Settings** on **Registration Phone Number**, and uncheck **Require phone number during registration** (enabled/required by default). No file edits needed.
+## Plugin Settings (Show/Hide & Required/Optional)
+Open **Administration → Site Settings → Plugins → Generic Plugins**, click **Settings** on **Registration Phone Number**, and toggle:
+- **Show phone number field on the registration form** — uncheck to hide/remove the field from the form.
+- **Require phone number during registration** — uncheck to make the field optional.
+
+Both options are enabled by default and require no file edits.

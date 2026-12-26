@@ -33,6 +33,7 @@ class RegistrationPhoneSettingsForm extends Form
     public function initData()
     {
         $this->_data = [
+            'showPhoneField' => $this->_plugin->isPhoneFieldEnabled(),
             'phoneRequired' => $this->_plugin->isPhoneRequired(),
         ];
     }
@@ -42,7 +43,7 @@ class RegistrationPhoneSettingsForm extends Form
      */
     public function readInputData()
     {
-        $this->readUserVars(['phoneRequired']);
+        $this->readUserVars(['showPhoneField', 'phoneRequired']);
     }
 
     /**
@@ -60,6 +61,12 @@ class RegistrationPhoneSettingsForm extends Form
      */
     public function execute(...$functionArgs)
     {
+        $this->_plugin->updateSetting(
+            CONTEXT_SITE,
+            'showPhoneField',
+            (bool) $this->getData('showPhoneField'),
+            'bool'
+        );
         $this->_plugin->updateSetting(
             CONTEXT_SITE,
             'phoneRequired',

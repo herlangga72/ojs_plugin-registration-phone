@@ -15,6 +15,7 @@
 
 	{fbvFormArea id="registrationPhoneSettingsArea"}
 		{fbvFormSection list=true}
+			{fbvElement type="checkbox" id="showPhoneField" checked=$showPhoneField label="plugins.generic.registrationPhone.settings.showPhoneField"}
 			{fbvElement type="checkbox" id="phoneRequired" checked=$phoneRequired label="plugins.generic.registrationPhone.settings.phoneRequired"}
 		{/fbvFormSection}
 	{/fbvFormArea}

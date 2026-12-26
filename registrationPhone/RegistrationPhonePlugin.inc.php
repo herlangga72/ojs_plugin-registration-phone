@@ -58,6 +58,17 @@ class RegistrationPhonePlugin extends GenericPlugin
     }
 
     /**
+     * Whether the phone number field is shown on the registration form (defaults to true).
+     *
+     * @return bool
+     */
+    public function isPhoneFieldEnabled()
+    {
+        $setting = $this->getSetting(CONTEXT_SITE, 'showPhoneField');
+        return $setting === null ? true : (bool) $setting;
+    }
+
+    /**
      * Whether the phone number field is required (defaults to true).
      *
      * @return bool
@@ -147,7 +158,7 @@ class RegistrationPhonePlugin extends GenericPlugin
      */
     public function handleValidate($hookName, $args)
     {
-        if ($this->isPhoneRequired()) {
+        if ($this->isPhoneFieldEnabled() && $this->isPhoneRequired()) {
             $form = $args[0];
             $form->addCheck(new FormValidator($form, 'phone', 'required', 'plugins.generic.registrationPhone.required'));
         }
@@ -187,7 +198,7 @@ class RegistrationPhonePlugin extends GenericPlugin
         $templateMgr = $args[0];
         $template = $args[1];
 
-        if ($template === 'frontend/pages/userRegister.tpl') {
+        if ($template === 'frontend/pages/userRegister.tpl' && $this->isPhoneFieldEnabled()) {
             $templateMgr->registerFilter('output', [$this, 'injectPhoneField']);
         }
 
