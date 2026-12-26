@@ -11,6 +11,9 @@ import('lib.pkp.classes.plugins.GenericPlugin');
 
 class RegistrationPhonePlugin extends GenericPlugin
 {
+    /** @var bool Guard against recursive output filter invocation */
+    private $_injecting = false;
+
     /**
      * @copydoc Plugin::isSitePlugin()
      */
@@ -28,7 +31,7 @@ class RegistrationPhonePlugin extends GenericPlugin
         if ($success && $this->getEnabled(CONTEXT_SITE)) {
             // 1. Read 'phone' from POST data
             HookRegistry::register('registrationform::readuservars', [$this, 'handleReadUserVars']);
-            // 2. Require 'phone' on validation
+            // 2. Optionally require 'phone' on validation (configurable in plugin Settings)
             HookRegistry::register('registrationform::validate', [$this, 'handleValidate']);
             // 3. Save 'phone' to the new User object
             HookRegistry::register('registrationform::execute', [$this, 'handleExecute']);
@@ -55,6 +58,73 @@ class RegistrationPhonePlugin extends GenericPlugin
     }
 
     /**
+     * Whether the phone number field is required (defaults to true).
+     *
+     * @return bool
+     */
+    public function isPhoneRequired()
+    {
+        $setting = $this->getSetting(CONTEXT_SITE, 'phoneRequired');
+        return $setting === null ? true : (bool) $setting;
+    }
+
+    /**
+     * @copydoc Plugin::getActions()
+     */
+    public function getActions($request, $verb)
+    {
+        $router = $request->getRouter();
+        import('lib.pkp.classes.linkAction.request.AjaxModal');
+        return array_merge(
+            $this->getEnabled(CONTEXT_SITE) ? [
+                new LinkAction(
+                    'settings',
+                    new AjaxModal(
+                        $router->url(
+                            $request,
+                            null,
+                            null,
+                            'manage',
+                            null,
+                            ['verb' => 'settings', 'plugin' => $this->getName(), 'category' => 'generic']
+                        ),
+                        $this->getDisplayName()
+                    ),
+                    __('manager.plugins.settings'),
+                    null
+                ),
+            ] : [],
+            parent::getActions($request, $verb)
+        );
+    }
+
+    /**
+     * @copydoc Plugin::manage()
+     */
+    public function manage($args, $request)
+    {
+        switch ($request->getUserVar('verb')) {
+            case 'settings':
+                $this->import('RegistrationPhoneSettingsForm');
+                $form = new RegistrationPhoneSettingsForm($this);
+
+                if ($request->getUserVar('save')) {
+                    $form->readInputData();
+                    if ($form->validate()) {
+                        $form->execute();
+                        return new JSONMessage(true);
+                    }
+                } else {
+                    $form->initData();
+                }
+
+                return new JSONMessage(true, $form->fetch($request));
+        }
+
+        return parent::manage($args, $request);
+    }
+
+    /**
      * Add 'phone' to the list of user vars read by RegistrationForm.
      *
      * @param string $hookName
@@ -69,8 +139,7 @@ class RegistrationPhonePlugin extends GenericPlugin
     }
 
     /**
-     * Validate that the phone number field is not empty.
-     * Remove or comment out the addCheck line below to make it optional.
+     * Validate that the phone number field is not empty when required.
      *
      * @param string $hookName
      * @param array $args [RegistrationForm]
@@ -78,8 +147,10 @@ class RegistrationPhonePlugin extends GenericPlugin
      */
     public function handleValidate($hookName, $args)
     {
-        $form = $args[0];
-        $form->addCheck(new FormValidator($form, 'phone', 'required', 'plugins.generic.registrationPhone.required'));
+        if ($this->isPhoneRequired()) {
+            $form = $args[0];
+            $form->addCheck(new FormValidator($form, 'phone', 'required', 'plugins.generic.registrationPhone.required'));
+        }
         return false;
     }
 
@@ -123,9 +194,6 @@ class RegistrationPhonePlugin extends GenericPlugin
         return false;
     }
 
-    /** @var bool Guard against recursive output filter invocation */
-    private $_injecting = false;
-
     /**
      * Inject the phone field HTML into the identity fieldset of registrationForm.tpl.
      *
@@ -142,6 +210,7 @@ class RegistrationPhonePlugin extends GenericPlugin
         $pattern = '/(<fieldset\s+class="identity">.*?)(<\/fieldset>)/is';
         if (preg_match($pattern, $output)) {
             $this->_injecting = true;
+            $templateMgr->assign('phoneRequired', $this->isPhoneRequired());
             $fieldHtml = $templateMgr->fetch($this->getTemplateResource('phoneField.tpl'));
             $this->_injecting = false;
 

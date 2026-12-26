@@ -13,3 +13,6 @@ msgstr "Menambahkan kolom nomor HP/telepon pada formulir registrasi pengguna tan
 
 msgid "plugins.generic.registrationPhone.required"
 msgstr "Nomor HP wajib diisi."
+
+msgid "plugins.generic.registrationPhone.settings.phoneRequired"
+msgstr "Wajibkan pengisian nomor HP saat registrasi"

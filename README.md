@@ -32,5 +32,4 @@ No new table or column is created. OJS 3 already includes `users.phone` by defau
    (Or **Administration → Clear Template Cache** and **Clear Data Cache**.)
 
 ## Making the Field Optional
-- In [RegistrationPhonePlugin.inc.php](registrationPhone/RegistrationPhonePlugin.inc.php), remove or comment out the `$form->addCheck(...)` line in `handleValidate()`.
-- In [templates/phoneField.tpl](registrationPhone/templates/phoneField.tpl), remove `required aria-required="true"` and the `<span class="required">...</span>` markup.
+Open **Administration → Site Settings → Plugins → Generic Plugins**, click **Settings** on **Registration Phone Number**, and uncheck **Require phone number during registration** (enabled/required by default). No file edits needed.

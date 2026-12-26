@@ -13,3 +13,6 @@ msgstr "Adds a phone number field to the user registration form without modifyin
 
 msgid "plugins.generic.registrationPhone.required"
 msgstr "A phone number is required."
+
+msgid "plugins.generic.registrationPhone.settings.phoneRequired"
+msgstr "Require phone number during registration"
